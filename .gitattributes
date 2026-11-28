@@ -1,0 +1,7 @@
+# Keep runtime configuration and shader fingerprints stable across checkouts.
+/bin/*.ini -text
+/bin/*.INI -text
+/bin/*.seed -text
+/DATA_EXTRA/SHADERS/** -text
+/DATA_EXTRA/VOLUMETRIC/*.ini -text
+/DATA_EXTRA/ship_stats.ini text eol=lf

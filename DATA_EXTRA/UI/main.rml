@@ -1,0 +1,8 @@
+<rml>
+<head><title>Freelancer</title><link type="text/rcss" href="shared.rcss" /></head>
+<body id="front">
+<img id="logo" src="../../DATA/interface/INTRO/IMAGES/front_freelancerlogo.tga" />
+<div id="menu"></div>
+<div id="version"></div>
+</body>
+</rml>

@@ -1,0 +1,4 @@
+LIBRARY Content
+EXPORTS
+    CreateInstance @6
+    DestroyInstance @7

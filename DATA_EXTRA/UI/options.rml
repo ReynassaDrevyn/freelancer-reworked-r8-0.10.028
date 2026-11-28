@@ -1,0 +1,27 @@
+<rml>
+<head><title>Options</title><link type="text/rcss" href="shared.rcss" /></head>
+<body id="options">
+<img id="logo" src="../../DATA/interface/INTRO/IMAGES/front_freelancerlogo.tga" />
+<div id="tabs"></div>
+<button id="back" data-action="back">Back</button>
+<div id="frame">
+<div class="frame-corner nw"></div>
+<div class="frame-corner ne"></div>
+<div class="frame-corner sw"></div>
+<div class="frame-corner se"></div>
+<div class="frame-middle"></div>
+<div class="frame-caps"></div>
+<div class="frame-bevel nw"></div>
+<div class="frame-bevel ne"></div>
+<div class="frame-bevel sw"></div>
+<div class="frame-bevel se"></div>
+<div id="panel"></div>
+<div id="footer">
+<div id="status"></div>
+<button data-action="defaults">Default</button>
+<button data-action="back">Cancel</button>
+<button data-action="apply">Apply</button>
+</div>
+</div>
+</body>
+</rml>

@@ -1,0 +1,25 @@
+<?xml version='1.0' encoding='utf-8'?>
+<Project xmlns="http://schemas.microsoft.com/developer/msbuild/2003" DefaultTargets="Build">
+<ItemGroup Label="ProjectConfigurations"><ProjectConfiguration Include="Debug|x64"><Configuration>Debug</Configuration><Platform>x64</Platform></ProjectConfiguration><ProjectConfiguration Include="DebugASan|x64"><Configuration>DebugASan</Configuration><Platform>x64</Platform></ProjectConfiguration><ProjectConfiguration Include="Release|x64"><Configuration>Release</Configuration><Platform>x64</Platform></ProjectConfiguration></ItemGroup>
+<PropertyGroup Label="Globals"><ProjectGuid>{203520D5-B440-491F-8238-2ED5E134DD8E}</ProjectGuid><RootNamespace>RP11Tests</RootNamespace><WindowsTargetPlatformVersion>10.0</WindowsTargetPlatformVersion></PropertyGroup>
+<Import Project="$(VCTargetsPath)\Microsoft.Cpp.Default.props" />
+<PropertyGroup Label="Configuration"><ConfigurationType>Application</ConfigurationType><PlatformToolset>v143</PlatformToolset><UseDebugLibraries Condition="'$(Configuration)'!='Release'">true</UseDebugLibraries><UseDebugLibraries Condition="'$(Configuration)'=='Release'">false</UseDebugLibraries></PropertyGroup>
+<Import Project="$(VCTargetsPath)\Microsoft.Cpp.props" />
+<Import Project="..\Freelancer.Diagnostics.props" />
+<PropertyGroup><TargetName>rp11_component_tests</TargetName><OutDir>$(ProjectDir)..\..\$(FlBinDirName)\</OutDir><IntDir>$(ProjectDir)..\obj\RP11Tests\$(Platform)\$(Configuration)\</IntDir></PropertyGroup>
+<ItemDefinitionGroup><ClCompile><PreprocessorDefinitions>RP11_COMPONENT_TEST;NOMINMAX;WIN32_LEAN_AND_MEAN;%(PreprocessorDefinitions)</PreprocessorDefinitions><AdditionalIncludeDirectories>$(ProjectDir)..\include;%(AdditionalIncludeDirectories)</AdditionalIncludeDirectories><EnableEnhancedInstructionSet>StreamingSIMDExtensions2</EnableEnhancedInstructionSet></ClCompile><Link><SubSystem>Console</SubSystem><AdditionalDependencies>dacom.lib;d3d11.lib;dxgi.lib;d3dcompiler.lib;windowscodecs.lib;ole32.lib;%(AdditionalDependencies)</AdditionalDependencies></Link></ItemDefinitionGroup>
+<ItemGroup><ClCompile Include="..\RP11\RP11.cpp" /><ClCompile Include="..\RP11\FixedFunction.cpp" /><ClCompile Include="..\RP11\Presentation.cpp" /><ClCompile Include="tests.cpp" /><ClCompile Include="advanced_tests.cpp" /><ClCompile Include="..\RP11\ImageCodec.cpp" /><ClCompile Include="..\RP11\Geometry.cpp" /><ClCompile Include="..\RP11\GpuQueries.cpp" /><ClCompile Include="..\RP11\GpuQueriesD3D11.cpp" /></ItemGroup>
+
+<ItemGroup><ProjectReference Include="..\dacom\dacom.vcxproj"><Project>{8F3A1B20-9C4D-4E5F-A617-B8C9D0E1F203}</Project></ProjectReference></ItemGroup>
+<ItemGroup>
+    <ClCompile Include="..\thirdparty\imgui\imgui.cpp" />
+    <ClCompile Include="..\thirdparty\imgui\imgui_draw.cpp" />
+    <ClCompile Include="..\thirdparty\imgui\imgui_tables.cpp" />
+    <ClCompile Include="..\thirdparty\imgui\imgui_widgets.cpp" />
+    <ClCompile Include="..\thirdparty\imgui\backends\imgui_impl_dx11.cpp" />
+    <ClCompile Include="..\freelancer\Client\dev\OverlayModel.cpp" />
+    <ClCompile Include="..\freelancer\Client\dev\PerformanceModel.cpp" />
+</ItemGroup>
+<Import Project="$(VCTargetsPath)\Microsoft.Cpp.targets" />
+<ItemDefinitionGroup><ClCompile><AdditionalIncludeDirectories>$(ProjectDir)..\thirdparty\imgui;%(AdditionalIncludeDirectories)</AdditionalIncludeDirectories></ClCompile></ItemDefinitionGroup>
+</Project>

@@ -1,0 +1,2 @@
+bw_panel_256.tga sabre
+l_fighter.tga patriot

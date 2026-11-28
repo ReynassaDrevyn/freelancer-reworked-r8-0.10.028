@@ -1,0 +1,10 @@
+{
+  "repository": "https://github.com/mikke89/RmlUi",
+  "tag": "6.1",
+  "archive_sha256": "b6088bf31858d31bfe657caecf49fd12d5a34f9a37fa1c3061757410c4eb0089",
+  "included": [
+    "Include",
+    "Source/Core",
+    "LICENSE.txt"
+  ]
+}

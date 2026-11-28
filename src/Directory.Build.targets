@@ -1,0 +1,113 @@
+<Project>
+  <Target Name="RequireNativePlatform" BeforeTargets="PrepareForBuild">
+    <Error Condition="'$(Platform)'!='x64'" Text="Freelancer now supports only x64. Build with /p:Platform=x64." />
+  </Target>
+  <!-- Evaluate after project/property-sheet values, rather than freezing the early default. -->
+  <ItemDefinitionGroup>
+    <ClCompile>
+      <PreprocessorDefinitions>FREELANCER_ENABLE_TICK_PROFILE=$(FreelancerEnableTickProfile);%(PreprocessorDefinitions)</PreprocessorDefinitions>
+    </ClCompile>
+  </ItemDefinitionGroup>
+  <!-- Port-only "Beta 2" on-screen label: only the client (freelancer.exe) reads the define. -->
+  <ItemDefinitionGroup Condition="'$(FreelancerBetaLabel)'=='1' and '$(MSBuildProjectName)'=='freelancer'">
+    <ClCompile>
+      <PreprocessorDefinitions>FREELANCER_BETA_LABEL=1;%(PreprocessorDefinitions)</PreprocessorDefinitions>
+    </ClCompile>
+  </ItemDefinitionGroup>
+  <!-- Port-only widescreen support: only the client (freelancer.exe) reads the define. -->
+  <ItemDefinitionGroup Condition="'$(FreelancerWidescreenSupport)'=='1' and '$(MSBuildProjectName)'=='freelancer'">
+    <ClCompile>
+      <PreprocessorDefinitions>FREELANCER_WIDESCREEN_SUPPORT;%(PreprocessorDefinitions)</PreprocessorDefinitions>
+    </ClCompile>
+  </ItemDefinitionGroup>
+  <!-- Port-only walk mode in base rooms: only the client (freelancer.exe) reads the define. -->
+  <ItemDefinitionGroup Condition="'$(FreelancerWalkMode)'=='1' and '$(MSBuildProjectName)'=='freelancer'">
+    <ClCompile>
+      <PreprocessorDefinitions>FREELANCER_WALK_MODE;%(PreprocessorDefinitions)</PreprocessorDefinitions>
+    </ClCompile>
+  </ItemDefinitionGroup>
+  <ItemGroup Condition="'$(MSBuildProjectName)'=='Common' or '$(MSBuildProjectName)'=='freelancer'">
+    <PropertyPageSchema Include="$(MSBuildThisFileDirectory)Freelancer.Diagnostics.xml">
+      <Context>PropertySheet</Context>
+    </PropertyPageSchema>
+  </ItemGroup>
+  <!-- DebugASan: MSVC AddressSanitizer (/fsanitize=address), native x64.
+       Output is repo bin64asan\ (a sibling of bin\, same depth, so every ..\DATA / ..\EXE
+       path resolves as from bin\). Debug builds go to bin64_debug\ and Release to bin64\.
+       Use MSBuildThisFileDirectory (this file lives in src\) — not SolutionDir —
+       so a standalone vcxproj build does not spill into src\bin\.
+       Resource-only DLLs skip ASan (no CRT). Retail EXE\ DLLs via DllPath are not instrumented.
+       FlASanOutDir has no trailing slash: quoting $(OutDir) in Exec would eat the closing quote. -->
+  <PropertyGroup Condition="'$(Configuration)'=='DebugASan'">
+    <LinkIncremental>false</LinkIncremental>
+    <FlASanOutDir>$([System.IO.Path]::GetFullPath('$(MSBuildThisFileDirectory)..\bin64asan'))</FlASanOutDir>
+    <OutDir>$(FlASanOutDir)\</OutDir>
+    <TargetDir>$(OutDir)</TargetDir>
+    <TargetPath>$(OutDir)$(TargetName)$(TargetExt)</TargetPath>
+    <EnableASAN Condition="'$(FlResourceDll)'!='true'">true</EnableASAN>
+    <EnableASAN Condition="'$(FlResourceDll)'=='true'">false</EnableASAN>
+  </PropertyGroup>
+  <ItemDefinitionGroup Condition="'$(Configuration)'=='DebugASan'">
+    <ClCompile>
+      <!-- ASan is incompatible with /RTC, /ZI, incremental compile. -->
+      <BasicRuntimeChecks>Default</BasicRuntimeChecks>
+      <DebugInformationFormat>ProgramDatabase</DebugInformationFormat>
+      <MinimalRebuild>false</MinimalRebuild>
+      <RuntimeLibrary>MultiThreadedDebugDLL</RuntimeLibrary>
+      <PreprocessorDefinitions>WIN32;_CRT_SECURE_NO_WARNINGS;FL_ASAN;%(PreprocessorDefinitions)</PreprocessorDefinitions>
+    </ClCompile>
+    <Link>
+      <GenerateDebugInformation>true</GenerateDebugInformation>
+      <OutputFile>$(OutDir)$(TargetName)$(TargetExt)</OutputFile>
+      <AdditionalLibraryDirectories>$(OutDir);%(AdditionalLibraryDirectories)</AdditionalLibraryDirectories>
+    </Link>
+    <Lib>
+      <OutputFile>$(OutDir)$(TargetName)$(TargetExt)</OutputFile>
+    </Lib>
+  </ItemDefinitionGroup>
+  <!-- Debug output is bin_debug\, not bin\ where the dev *.ini live: copy them over with the
+       absolute bin\ paths rewritten. FlDebugOutDir has no trailing slash, as FlASanOutDir. -->
+  <Target Name="CopyDebugDevIni" AfterTargets="Build"
+          Condition="'$(Configuration)'=='Debug' and '$(MSBuildProjectName)'=='freelancer'">
+    <PropertyGroup>
+      <FlDebugOutDir>$([System.IO.Path]::GetFullPath('$(MSBuildThisFileDirectory)..\$(FlBinDirName)'))</FlDebugOutDir>
+    </PropertyGroup>
+    <Exec Command="python &quot;$(MSBuildThisFileDirectory)copy_dev_ini.py&quot; &quot;$(FlDebugOutDir)&quot;" />
+  </Target>
+  <Target Name="CopyASanDevIni" AfterTargets="Build"
+          Condition="'$(Configuration)'=='DebugASan' and '$(MSBuildProjectName)'=='freelancer'">
+    <PropertyGroup>
+      <FlASanMachine Condition="'$(Platform)'=='x64'">x86_64</FlASanMachine>
+      <FlASanArch Condition="'$(Platform)'=='x64'">x64</FlASanArch>
+      <FlASanRtDir Condition="Exists('$(VCToolsInstallDir)bin\Hostx86\$(FlASanArch)\clang_rt.asan_dynamic-$(FlASanMachine).dll')">$(VCToolsInstallDir)bin\Hostx86\$(FlASanArch)</FlASanRtDir>
+      <FlASanRtDir Condition="'$(FlASanRtDir)'=='' and Exists('$(VCToolsInstallDir)bin\Hostx64\$(FlASanArch)\clang_rt.asan_dynamic-$(FlASanMachine).dll')">$(VCToolsInstallDir)bin\Hostx64\$(FlASanArch)</FlASanRtDir>
+    </PropertyGroup>
+    <ItemGroup>
+      <FlASanRt Include="$(FlASanRtDir)\clang_rt.asan*_dynamic-$(FlASanMachine).dll" Condition="'$(FlASanRtDir)'!=''" />
+    </ItemGroup>
+    <Exec Command="python &quot;$(MSBuildThisFileDirectory)copy_dev_ini.py&quot; &quot;$(FlASanOutDir)&quot;" />
+    <Copy SourceFiles="@(FlASanRt)" DestinationFolder="$(FlASanOutDir)" SkipUnchangedFiles="true"
+          Condition="'@(FlASanRt)'!=''" />
+    <Warning Text="AddressSanitizer runtime DLLs not found under $(VCToolsInstallDir)bin\Hostx86\$(FlASanArch) or Hostx64\x86."
+             Condition="'$(FlASanRtDir)'==''" />
+  </Target>
+  <!-- Keep architecture outputs and intermediate files isolated even when a project overrides props. -->
+  <PropertyGroup Condition="'$(Platform)'=='x64'">
+    <FlBinDirName>bin64</FlBinDirName>
+    <FlBinDirName Condition="'$(Configuration)'=='Debug'">bin64_debug</FlBinDirName>
+    <FlBinDirName Condition="'$(Configuration)'=='DebugASan'">bin64asan</FlBinDirName>
+    <OutDir>$(MSBuildThisFileDirectory)..\$(FlBinDirName)\</OutDir>
+    <IntDir>$(MSBuildThisFileDirectory)obj\$(MSBuildProjectName)\x64\$(Configuration)\</IntDir>
+    <PreferredToolArchitecture>x64</PreferredToolArchitecture>
+    <TargetDir>$(OutDir)</TargetDir>
+    <TargetPath>$(OutDir)$(TargetName)$(TargetExt)</TargetPath>
+    <FlASanOutDir>$([System.IO.Path]::GetFullPath('$(MSBuildThisFileDirectory)..\$(FlBinDirName)'))</FlASanOutDir>
+  </PropertyGroup>
+  <ItemDefinitionGroup Condition="'$(Platform)'=='x64'">
+    <Link><OutputFile>$(OutDir)$(TargetName)$(TargetExt)</OutputFile><TargetMachine>MachineX64</TargetMachine><AdditionalLibraryDirectories>$(OutDir);%(AdditionalLibraryDirectories)</AdditionalLibraryDirectories></Link>
+    <Lib><OutputFile>$(OutDir)$(TargetName)$(TargetExt)</OutputFile><TargetMachine>MachineX64</TargetMachine></Lib>
+  </ItemDefinitionGroup>
+  <Target Name="CopyNativeReleaseDevIni" AfterTargets="Build" Condition="'$(Platform)'=='x64' and '$(Configuration)'=='Release' and '$(MSBuildProjectName)'=='freelancer'">
+    <Exec Command="python &quot;$(MSBuildThisFileDirectory)copy_dev_ini.py&quot; &quot;$(MSBuildThisFileDirectory)..\bin64&quot;" />
+  </Target>
+</Project>

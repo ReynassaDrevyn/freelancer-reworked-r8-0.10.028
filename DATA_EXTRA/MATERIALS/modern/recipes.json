@@ -1,0 +1,26 @@
+[
+  {
+    "id": "sabre",
+    "library": "SHIPS/BORDER_WORLD/bw_ships.mat",
+    "texture": "bw_panel_256.tga",
+    "signal": [
+      255,
+      149,
+      61
+    ],
+    "metalness": 0.18,
+    "roughness": 0.43
+  },
+  {
+    "id": "patriot",
+    "library": "SHIPS/LIBERTY/li_playerships.mat",
+    "texture": "L_fighter.tga",
+    "signal": [
+      114,
+      192,
+      255
+    ],
+    "metalness": 0.12,
+    "roughness": 0.5
+  }
+]

@@ -1,0 +1,19 @@
+<rml>
+<head><title>Pause</title><link type="text/rcss" href="shared.rcss" /></head>
+<body id="pause">
+<div id="pause-frame">
+<div class="frame-corner nw"></div>
+<div class="frame-corner ne"></div>
+<div class="frame-corner sw"></div>
+<div class="frame-corner se"></div>
+<div class="frame-middle"></div>
+<div class="frame-caps"></div>
+<div class="frame-bevel nw"></div>
+<div class="frame-bevel ne"></div>
+<div class="frame-bevel sw"></div>
+<div class="frame-bevel se"></div>
+<h2 id="pause-title"></h2>
+<div id="pause-actions"></div>
+</div>
+</body>
+</rml>
